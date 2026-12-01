@@ -38,10 +38,13 @@ jobs:
           for i in 1 2 3 4 5; do
             curl -fL --retry 4 -o tpl.zip "$BASE/skyward-v0.5.34-17series-OS4.0.6.0.XPCCNXM.zip" \
               && curl -fL -o SUMS "$BASE/SHA256SUMS-skyward-17series-20261201" \
-              && grep skyward-v0.5.34-17series SUMS | sha256sum -c - && break
+              && [ "$(grep skyward-v0.5.34-17series SUMS | awk "{print \$1}")" = "$(sha256sum tpl.zip | awk "{print \$1}")" ] && break
             echo "retry $i"; sleep 10
           done
-          grep skyward-v0.5.34-17series SUMS | sha256sum -c -
+          EXPECT=$(grep skyward-v0.5.34-17series SUMS | awk "{print \$1}")
+          GOT=$(sha256sum tpl.zip | awk "{print \$1}")
+          echo "expect=$EXPECT got=$GOT"
+          [ "$EXPECT" = "$GOT" ]
           unzip -o tpl.zip
           ls -l *.img
 
