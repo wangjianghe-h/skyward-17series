@@ -34,9 +34,14 @@ jobs:
       - name: 取官方 v0.5.34 模板
         run: |
           set -e
-          curl -fL --retry 4 -o tpl.zip \
-            https://github.com/mariusarva/skyward-17series/releases/download/v0.5.34/skyward-v0.5.34-17series-OS4.0.6.0.XPCCNXM.zip
-          echo "9d5de285b8119fc7d649a2a326d7eda9545c618c7f183bb3cb060ea6ef9b14f5  tpl.zip" | sha256sum -c -
+          BASE=https://github.com/mariusarva/skyward-17series/releases/download/v0.5.34
+          for i in 1 2 3 4 5; do
+            curl -fL --retry 4 -o tpl.zip "$BASE/skyward-v0.5.34-17series-OS4.0.6.0.XPCCNXM.zip" \
+              && curl -fL -o SUMS "$BASE/SHA256SUMS-skyward-17series-20261201" \
+              && grep skyward-v0.5.34-17series SUMS | sha256sum -c - && break
+            echo "retry $i"; sleep 10
+          done
+          grep skyward-v0.5.34-17series SUMS | sha256sum -c -
           unzip -o tpl.zip
           ls -l *.img
 
